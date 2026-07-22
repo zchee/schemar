@@ -22,12 +22,11 @@ import (
 	schemar "github.com/zchee/schemar"
 )
 
-// testdataPath returns the path to a testdata file relative to the module root.
-// CWD during go test for this package is cmd/schemar/.
+// testdataPath returns the path to a testdata file. CWD during go test for
+// this package is the module root, where testdata/ lives.
 func testdataPath(t *testing.T, elem ...string) string {
 	t.Helper()
-	parts := append([]string{"..", "..", "testdata"}, elem...)
-	return filepath.Join(parts...)
+	return filepath.Join(append([]string{"testdata"}, elem...)...)
 }
 
 // expectedFiles is the set of files that must be present after a successful generate.

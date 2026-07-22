@@ -25,8 +25,8 @@ import (
 )
 
 // moduleRoot returns the repository root (the directory containing go.mod).
-// The test source is at pkg/cmd/schemar/, so we go up three levels to reach
-// the module root that holds main.go.
+// This test file lives at the module root, so that is simply this file's own
+// directory, resolved via [runtime.Caller].
 func moduleRoot(t *testing.T) string {
 	t.Helper()
 	// runtime.Caller(0) gives the path of this source file.
