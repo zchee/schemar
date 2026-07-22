@@ -100,15 +100,9 @@ var goKeywords = map[string]bool{
 
 // GoExported converts s to an exported Go identifier (PascalCase) following
 // the Go style guide, with initialism preservation and keyword-collision
-// avoidance. It is intended for use on schema and type names.
+// avoidance. It is used for schema and type names as well as struct
+// field and parameter names.
 func GoExported(s string) string {
-	return convert(s)
-}
-
-// GoField converts s to an exported Go struct field name following the Go
-// style guide. The conversion is identical to GoExported and is provided as
-// a distinct function to clarify call-site intent.
-func GoField(s string) string {
 	return convert(s)
 }
 

@@ -142,39 +142,6 @@ func TestGoExported(t *testing.T) {
 	}
 }
 
-// TestGoField verifies GoField applies the GoExported conversion to struct field
-// names, confirming the shared contract for field-name use cases.
-func TestGoField(t *testing.T) {
-	t.Parallel()
-
-	// GoField and GoExported share the same conversion logic; this test
-	// confirms the contract for struct field name use-cases specifically.
-	tests := map[string]struct {
-		input string
-		want  string
-	}{
-		"snake_case field base_agent":         {input: "base_agent", want: "BaseAgent"},
-		"snake_case field system_instruction": {input: "system_instruction", want: "SystemInstruction"},
-		"id field":                            {input: "id", want: "ID"},
-		"user_id field":                       {input: "user_id", want: "UserID"},
-		"created_at field":                    {input: "created_at", want: "CreatedAt"},
-		"has_more field":                      {input: "has_more", want: "HasMore"},
-		"api_key field":                       {input: "api_key", want: "APIKey"},
-		"base_url field":                      {input: "base_url", want: "BaseURL"},
-		"json_schema field":                   {input: "json_schema", want: "JSONSchema"},
-	}
-
-	for name, tc := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			got := naming.GoField(tc.input)
-			if diff := gocmp.Diff(tc.want, got); diff != "" {
-				t.Errorf("GoField(%q) mismatch (-want +got):\n%s", tc.input, diff)
-			}
-		})
-	}
-}
-
 // TestGoPackageName verifies GoPackageName lowercases input and strips separators
 // to produce a valid package identifier, falling back to apiclient when empty.
 func TestGoPackageName(t *testing.T) {

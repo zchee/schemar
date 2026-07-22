@@ -133,25 +133,7 @@ func computeMethodImports(ops []ir.Operation) []string {
 		}
 	}
 
-	var stdlib, thirdparty []string
-	for p := range paths {
-		if strings.Contains(p, ".") {
-			thirdparty = append(thirdparty, p)
-		} else {
-			stdlib = append(stdlib, p)
-		}
-	}
-	slices.Sort(stdlib)
-	slices.Sort(thirdparty)
-
-	result := make([]string, 0, len(paths))
-	for _, p := range stdlib {
-		result = append(result, formatImport(p, paths[p]))
-	}
-	for _, p := range thirdparty {
-		result = append(result, formatImport(p, paths[p]))
-	}
-	return result
+	return sortedImportLines(paths)
 }
 
 // ── Response type selection ─────────────────────────────────────────────────

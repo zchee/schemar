@@ -104,8 +104,8 @@ func TestRenderTypes_Struct(t *testing.T) {
 				Kind:         ir.KindStruct,
 				DocComment:   "Agent corresponds to the OpenAPI schema \"Agent\".",
 				Fields: []ir.Field{
-					{Name: "ID", JSONName: "id", GoType: ir.TypeRef{Name: "string", IsBuiltin: true}, OmitZero: true},
-					{Name: "Description", JSONName: "description", GoType: ir.TypeRef{Name: "string", IsBuiltin: true}, OmitZero: true},
+					{Name: "ID", JSONName: "id", GoType: ir.TypeRef{Name: "string"}},
+					{Name: "Description", JSONName: "description", GoType: ir.TypeRef{Name: "string"}},
 				},
 			},
 			check: func(t *testing.T, got string) {
@@ -125,8 +125,8 @@ func TestRenderTypes_Struct(t *testing.T) {
 				Kind:       ir.KindStruct,
 				DocComment: "AssignedRoleDetails is the details of a role.",
 				Fields: []ir.Field{
-					{Name: "PredefinedRole", JSONName: "predefined_role", GoType: ir.TypeRef{Name: "bool", IsBuiltin: true}, IsPointer: true, OmitZero: true},
-					{Name: "CreatedAt", JSONName: "created_at", GoType: ir.TypeRef{Name: "int64", IsBuiltin: true}, IsPointer: true, OmitZero: true},
+					{Name: "PredefinedRole", JSONName: "predefined_role", GoType: ir.TypeRef{Name: "bool"}, IsPointer: true},
+					{Name: "CreatedAt", JSONName: "created_at", GoType: ir.TypeRef{Name: "int64"}, IsPointer: true},
 				},
 			},
 			check: func(t *testing.T, got string) {
@@ -142,8 +142,8 @@ func TestRenderTypes_Struct(t *testing.T) {
 				Kind:       ir.KindStruct,
 				DocComment: "Interaction is a model interaction.",
 				Fields: []ir.Field{
-					{Name: "Created", JSONName: "created", GoType: ir.TypeRef{Name: "time.Time", NeedsTime: true}, OmitZero: true},
-					{Name: "Updated", JSONName: "updated", GoType: ir.TypeRef{Name: "time.Time", NeedsTime: true}, IsPointer: true, OmitZero: true},
+					{Name: "Created", JSONName: "created", GoType: ir.TypeRef{Name: "time.Time", NeedsTime: true}},
+					{Name: "Updated", JSONName: "updated", GoType: ir.TypeRef{Name: "time.Time", NeedsTime: true}, IsPointer: true},
 				},
 			},
 			check: func(t *testing.T, got string) {
@@ -160,7 +160,7 @@ func TestRenderTypes_Struct(t *testing.T) {
 				DocComment: "ExtendedAgent embeds Agent.",
 				Fields: []ir.Field{
 					{Name: "Agent", GoType: ir.TypeRef{Name: "Agent"}, IsEmbedded: true, DocComment: "allOf embedded from Agent."},
-					{Name: "Extra", JSONName: "extra", GoType: ir.TypeRef{Name: "string", IsBuiltin: true}, OmitZero: true},
+					{Name: "Extra", JSONName: "extra", GoType: ir.TypeRef{Name: "string"}},
 				},
 			},
 			check: func(t *testing.T, got string) {
@@ -185,7 +185,7 @@ func TestRenderTypes_Struct(t *testing.T) {
 				Kind:       ir.KindStruct,
 				DocComment: "Config holds configuration.",
 				Fields: []ir.Field{
-					{Name: "Timeout", JSONName: "timeout", GoType: ir.TypeRef{Name: "int64", IsBuiltin: true}, DocComment: "Timeout in milliseconds.", OmitZero: true},
+					{Name: "Timeout", JSONName: "timeout", GoType: ir.TypeRef{Name: "int64"}, DocComment: "Timeout in milliseconds."},
 				},
 			},
 			check: func(t *testing.T, got string) {
@@ -222,7 +222,7 @@ func TestRenderTypes_Enum(t *testing.T) {
 				OriginalName: "AudioResponseFormat",
 				Kind:         ir.KindEnum,
 				DocComment:   "AudioResponseFormat is the response format for audio.",
-				AliasTarget:  &ir.TypeRef{Name: "string", IsBuiltin: true},
+				AliasTarget:  &ir.TypeRef{Name: "string"},
 				EnumValues: []ir.EnumValue{
 					{Name: "AudioResponseFormatMp3", Value: "mp3"},
 					{Name: "AudioResponseFormatWav", Value: "wav"},
@@ -245,7 +245,7 @@ func TestRenderTypes_Enum(t *testing.T) {
 				Name:        "StatusCode",
 				Kind:        ir.KindEnum,
 				DocComment:  "StatusCode is an integer status code.",
-				AliasTarget: &ir.TypeRef{Name: "int64", IsBuiltin: true},
+				AliasTarget: &ir.TypeRef{Name: "int64"},
 				EnumValues: []ir.EnumValue{
 					{Name: "StatusCodeOK", Value: "200"},
 					{Name: "StatusCodeNotFound", Value: "404"},
@@ -283,9 +283,9 @@ func TestRenderTypes_Alias(t *testing.T) {
 		schema      ir.NamedType
 		wantContain []string
 	}{
-		"string alias":         {schema: ir.NamedType{Name: "ModelID", Kind: ir.KindAlias, DocComment: "ModelID is a model identifier.", AliasTarget: &ir.TypeRef{Name: "string", IsBuiltin: true}}, wantContain: []string{`// ModelID is a model identifier.`, `type ModelID string`}},
+		"string alias":         {schema: ir.NamedType{Name: "ModelID", Kind: ir.KindAlias, DocComment: "ModelID is a model identifier.", AliasTarget: &ir.TypeRef{Name: "string"}}, wantContain: []string{`// ModelID is a model identifier.`, `type ModelID string`}},
 		"slice alias":          {schema: ir.NamedType{Name: "AgentList", Kind: ir.KindAlias, DocComment: "AgentList is a list of agents.", AliasTarget: &ir.TypeRef{Name: "[]Agent"}}, wantContain: []string{`type AgentList []Agent`}},
-		"map alias":            {schema: ir.NamedType{Name: "Metadata", Kind: ir.KindAlias, DocComment: "Metadata is a string map.", AliasTarget: &ir.TypeRef{Name: "map[string]any", IsBuiltin: true}}, wantContain: []string{`type Metadata map[string]any`}},
+		"map alias":            {schema: ir.NamedType{Name: "Metadata", Kind: ir.KindAlias, DocComment: "Metadata is a string map.", AliasTarget: &ir.TypeRef{Name: "map[string]any"}}, wantContain: []string{`type Metadata map[string]any`}},
 		"named type ref alias": {schema: ir.NamedType{Name: "CreateInteractionRequest", Kind: ir.KindAlias, DocComment: "CreateInteractionRequest aliases Interaction.", AliasTarget: &ir.TypeRef{Name: "Interaction"}}, wantContain: []string{`type CreateInteractionRequest Interaction`}},
 	}
 
@@ -370,7 +370,7 @@ func TestRenderTypes_UnionStrategyA(t *testing.T) {
 		DocComment: "ChatCompletionContent is a oneOf of string or content.",
 		IsAnyOf:    false,
 		UnionVariants: []ir.UnionVariant{
-			{FieldName: "Variant1", GoType: ir.TypeRef{Name: "string", IsBuiltin: true}, IsPrimitive: true},
+			{FieldName: "Variant1", GoType: ir.TypeRef{Name: "string"}, IsPrimitive: true},
 			{FieldName: "ChatCompletionMessageContent", GoType: ir.TypeRef{Name: "ChatCompletionMessageContent"}, IsPrimitive: false},
 		},
 	}

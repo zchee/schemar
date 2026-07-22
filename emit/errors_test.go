@@ -29,7 +29,8 @@ func TestErrors_PackageName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Errors: %v", err)
 	}
-	containsAll(t, string(out),
+	containsAll(
+		t, string(out),
 		"package mypkg",
 		"type Error struct",
 		"Code    int",

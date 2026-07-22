@@ -280,7 +280,7 @@ func (b *builder) buildTopLevelSchema(name string, proxy *highbase.SchemaProxy) 
 			OriginalName: name,
 			Kind:         KindAlias,
 			DocComment:   docComment,
-			AliasTarget:  &TypeRef{Name: goTypeAny, IsBuiltin: true},
+			AliasTarget:  &TypeRef{Name: goTypeAny},
 		}, nil
 	}
 
@@ -346,7 +346,7 @@ func (b *builder) schemaToNamedType(goName, originalName string, schema *highbas
 		OriginalName: originalName,
 		Kind:         KindAlias,
 		DocComment:   docComment,
-		AliasTarget:  &TypeRef{Name: goTypeAny, IsBuiltin: true},
+		AliasTarget:  &TypeRef{Name: goTypeAny},
 	}, nil
 }
 
@@ -370,7 +370,7 @@ func (b *builder) buildStructNamedType(goName, originalName string, schema *high
 
 // buildField converts one properties entry into a Field.
 func (b *builder) buildField(jsonName string, proxy *highbase.SchemaProxy, isRequired bool, parentGoName string) Field {
-	goFieldName := naming.GoField(jsonName)
+	goFieldName := naming.GoExported(jsonName)
 	goType := b.schemaToTypeRef(proxy, parentGoName, goFieldName)
 	isPointer := !isRequired && b.isNonNilable(goType.Name)
 
@@ -384,9 +384,7 @@ func (b *builder) buildField(jsonName string, proxy *highbase.SchemaProxy, isReq
 		JSONName:   jsonName,
 		GoType:     goType,
 		IsPointer:  isPointer,
-		IsRequired: isRequired,
 		DocComment: docComment,
-		OmitZero:   true,
 	}
 }
 
@@ -502,7 +500,7 @@ func (b *builder) buildMapAliasNamedType(goName, originalName string, schema *hi
 		elemRef := b.schemaToTypeRef(schema.AdditionalProperties.A, goName, "Value")
 		underlying = TypeRef{Name: "map[string]" + elemRef.Name, NeedsTime: elemRef.NeedsTime, IsMap: true}
 	} else {
-		underlying = TypeRef{Name: "map[string]any", IsBuiltin: true, IsMap: true}
+		underlying = TypeRef{Name: "map[string]any", IsMap: true}
 	}
 	return NamedType{
 		Name:         goName,
@@ -532,7 +530,7 @@ func (b *builder) containerTypeRef(schema *highbase.Schema, pt, parentGoName, fi
 			elemRef := b.schemaToTypeRef(schema.AdditionalProperties.A, parentGoName, fieldGoName+"Value")
 			return TypeRef{Name: "map[string]" + elemRef.Name, NeedsTime: elemRef.NeedsTime, IsMap: true}, true
 		}
-		return TypeRef{Name: "map[string]any", IsBuiltin: true, IsMap: true}, true
+		return TypeRef{Name: "map[string]any", IsMap: true}, true
 	}
 	return TypeRef{}, false
 }
@@ -541,7 +539,7 @@ func (b *builder) containerTypeRef(schema *highbase.Schema, pt, parentGoName, fi
 // parameter types. Anonymous object schemas are promoted to named inline types.
 func (b *builder) schemaToTypeRef(proxy *highbase.SchemaProxy, parentGoName, fieldGoName string) TypeRef {
 	if proxy == nil {
-		return TypeRef{Name: goTypeAny, IsBuiltin: true}
+		return TypeRef{Name: goTypeAny}
 	}
 
 	// $ref → named reference; do not inline-expand.
@@ -561,7 +559,7 @@ func (b *builder) schemaToTypeRef(proxy *highbase.SchemaProxy, parentGoName, fie
 	schema := proxy.Schema()
 	if schema == nil {
 		b.diagWarn("field schema resolved to nil", parentGoName+"."+fieldGoName)
-		return TypeRef{Name: goTypeAny, IsBuiltin: true}
+		return TypeRef{Name: goTypeAny}
 	}
 
 	// Composite schemas (oneOf/anyOf/allOf/enum) → inline named type.
@@ -589,7 +587,7 @@ func (b *builder) schemaToTypeRef(proxy *highbase.SchemaProxy, parentGoName, fie
 
 	// Fallback.
 	b.diagWarn(fmt.Sprintf("unrecognized field schema type=%q", pt), parentGoName+"."+fieldGoName)
-	return TypeRef{Name: goTypeAny, IsBuiltin: true}
+	return TypeRef{Name: goTypeAny}
 }
 
 // allocInlineType promotes an anonymous schema to a named NamedType and
@@ -600,7 +598,7 @@ func (b *builder) allocInlineType(schema *highbase.Schema, parentGoName, fieldGo
 	nt, err := b.schemaToNamedType(inlineName, parentGoName+"."+fieldGoName, schema, docComment)
 	if err != nil {
 		b.diagWarn("inline schema build failed: "+err.Error(), parentGoName+"."+fieldGoName)
-		return TypeRef{Name: goTypeAny, IsBuiltin: true}
+		return TypeRef{Name: goTypeAny}
 	}
 	b.typeKinds[nt.Name] = nt.Kind
 	b.inlineTypes = append(b.inlineTypes, nt)
@@ -628,7 +626,7 @@ func (b *builder) itemsTypeRef(schema *highbase.Schema, parentGoName, fieldGoNam
 	if schema.Items != nil && schema.Items.IsA() {
 		return b.schemaToTypeRef(schema.Items.A, parentGoName, fieldGoName+"Item")
 	}
-	return TypeRef{Name: goTypeAny, IsBuiltin: true}
+	return TypeRef{Name: goTypeAny}
 }
 
 // buildOperation converts a libopenapi Operation into an ir.Operation.
@@ -742,8 +740,8 @@ func (b *builder) collectResponses(irOp *Operation, op *v3high.Operation, opID, 
 
 // buildParam converts a libopenapi Parameter into an ir.Param.
 func (b *builder) buildParam(param *v3high.Parameter, opGoName string) Param {
-	goName := naming.GoField(param.Name)
-	goType := TypeRef{Name: goTypeString, IsBuiltin: true}
+	goName := naming.GoExported(param.Name)
+	goType := TypeRef{Name: goTypeString}
 	if param.Schema != nil {
 		goType = b.schemaToTypeRef(param.Schema, opGoName+"Params", goName)
 	}
@@ -754,7 +752,6 @@ func (b *builder) buildParam(param *v3high.Parameter, opGoName string) Param {
 		In:        ParamIn(param.In),
 		GoType:    goType,
 		IsPointer: !required && b.isNonNilable(goType.Name),
-		Required:  required,
 	}
 }
 
@@ -848,40 +845,33 @@ func primitiveTypeRef(schema *highbase.Schema) TypeRef {
 		case "date-time":
 			return TypeRef{Name: "time.Time", NeedsTime: true}
 		case "byte":
-			return TypeRef{Name: "[]byte", IsBuiltin: true, IsSlice: true}
+			return TypeRef{Name: "[]byte", IsSlice: true}
 		}
-		return TypeRef{Name: goTypeString, IsBuiltin: true}
+		return TypeRef{Name: goTypeString}
 	case "integer":
 		if schema.Format == "int32" {
-			return TypeRef{Name: goTypeInt32, IsBuiltin: true}
+			return TypeRef{Name: goTypeInt32}
 		}
-		return TypeRef{Name: "int64", IsBuiltin: true}
+		return TypeRef{Name: "int64"}
 	case "number":
 		if schema.Format == "float" {
-			return TypeRef{Name: "float32", IsBuiltin: true}
+			return TypeRef{Name: "float32"}
 		}
-		return TypeRef{Name: "float64", IsBuiltin: true}
+		return TypeRef{Name: "float64"}
 	case "boolean":
-		return TypeRef{Name: "bool", IsBuiltin: true}
+		return TypeRef{Name: "bool"}
 	}
 	return TypeRef{}
 }
 
 // enumUnderlyingType returns the TypeRef for the underlying type of an enum.
+// Integer and number enums share primitiveTypeRef's format dispatch; string
+// and untyped enums default to string.
 func enumUnderlyingType(schema *highbase.Schema) TypeRef {
-	switch schemaType(schema) {
-	case "integer":
-		if schema.Format == "int32" {
-			return TypeRef{Name: goTypeInt32, IsBuiltin: true}
-		}
-		return TypeRef{Name: "int64", IsBuiltin: true}
-	case "number":
-		if schema.Format == "float" {
-			return TypeRef{Name: "float32", IsBuiltin: true}
-		}
-		return TypeRef{Name: "float64", IsBuiltin: true}
+	if pt := schemaType(schema); pt == "integer" || pt == "number" {
+		return primitiveTypeRef(schema)
 	}
-	return TypeRef{Name: goTypeString, IsBuiltin: true} // default for string and untyped enums
+	return TypeRef{Name: goTypeString}
 }
 
 // requiredSet builds a set of required property names for O(1) lookup.

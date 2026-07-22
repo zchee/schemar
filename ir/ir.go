@@ -40,13 +40,11 @@ type TypeRef struct {
 	// Name is the Go type expression, e.g. "string", "int64", "[]MyType",
 	// "map[string]Foo", "time.Time", "MyNamedType".
 	Name string
-	// IsBuiltin is true for built-in Go types that require no import.
-	IsBuiltin bool
 	// NeedsTime is true when Name contains "time.Time" and the "time" package
 	// must be imported.
 	NeedsTime bool
 	// IsEnum is true when the named type is a KindEnum (string or numeric alias
-	// with exported const values). Only meaningful when !IsBuiltin. Used by the
+	// with exported const values). Only meaningful for named types. Used by the
 	// params emitter to determine whether string(x) is a valid cast.
 	IsEnum bool
 	// IsSlice is true when the underlying Go type is a slice, whether expressed
@@ -73,14 +71,10 @@ type Field struct {
 	// the optional/non-nilable rule: pointer iff non-required and type is
 	// non-nilable (bool, numeric, time.Time, named struct/union).
 	IsPointer bool
-	// IsRequired records whether the OpenAPI schema marks this property required.
-	IsRequired bool
 	// IsEmbedded is true for anonymous embedded fields (allOf struct embedding).
 	IsEmbedded bool
 	// DocComment is the field-level godoc comment text (without leading "//").
 	DocComment string
-	// OmitZero is always true per project style (json:",omitzero" tag).
-	OmitZero bool
 }
 
 // EnumValue is one exported constant in a generated enum const block.
@@ -152,8 +146,6 @@ type Param struct {
 	GoType TypeRef
 	// IsPointer indicates the field is wrapped in a pointer (optional non-nilable).
 	IsPointer bool
-	// Required records whether the parameter is required per the spec.
-	Required bool
 	// DocComment is the parameter-level godoc text.
 	DocComment string
 }

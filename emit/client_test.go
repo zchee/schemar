@@ -130,7 +130,7 @@ func TestMethods_PathParams(t *testing.T) {
 			Method: "GET",
 			Path:   "/items/{id}",
 			PathParams: []ir.Param{
-				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}, Required: true},
+				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}},
 			},
 			Responses: map[int]*ir.TypeRef{200: {Name: "Item"}},
 		},
@@ -162,7 +162,7 @@ func TestMethods_InitialismPathParam(t *testing.T) {
 			Method: "GET",
 			Path:   "/{api_version}/resources",
 			PathParams: []ir.Param{
-				{Name: "api_version", GoName: "APIVersion", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}, Required: true},
+				{Name: "api_version", GoName: "APIVersion", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}},
 			},
 			Responses: map[int]*ir.TypeRef{200: {Name: "Resource"}},
 		},
@@ -249,7 +249,7 @@ func TestMethods_NoJSONResponse(t *testing.T) {
 			Method: "DELETE",
 			Path:   "/widgets/{id}",
 			PathParams: []ir.Param{
-				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}, Required: true},
+				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}},
 			},
 			Responses: map[int]*ir.TypeRef{204: nil}, // no body
 		},
@@ -377,8 +377,8 @@ func TestMethods_AllArgsOperation(t *testing.T) {
 			Method: "PUT",
 			Path:   "/{version}/items/{id}",
 			PathParams: []ir.Param{
-				{Name: "version", GoName: "Version", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}, Required: true},
-				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}, Required: true},
+				{Name: "version", GoName: "Version", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}},
+				{Name: "id", GoName: "ID", In: ir.ParamInPath, GoType: ir.TypeRef{Name: "string"}},
 			},
 			QueryParams: []ir.Param{
 				{Name: "dry_run", GoName: "DryRun", In: ir.ParamInQuery, GoType: ir.TypeRef{Name: "bool"}, IsPointer: true},
