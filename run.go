@@ -222,11 +222,14 @@ func emitFiles(irResult *ir.IR, pkgName, outDir string) ([]emitFile, error) {
 		return nil, fmt.Errorf("emitting errors.go: %w", err)
 	}
 
-	files := []emitFile{
-		{name: "types.go", src: typesBytes},
-		{name: "client.go", src: clientBytes},
-		{name: "errors.go", src: errorsBytes},
-	}
+	// At most five files: types, client, errors, plus params and methods below.
+	files := make([]emitFile, 0, 5)
+	files = append(
+		files,
+		emitFile{name: "types.go", src: typesBytes},
+		emitFile{name: "client.go", src: clientBytes},
+		emitFile{name: "errors.go", src: errorsBytes},
+	)
 
 	if len(irResult.Operations) == 0 {
 		return files, nil
