@@ -273,6 +273,31 @@ func TestParams_HeaderField(t *testing.T) {
 	)
 }
 
+// TestParams_HeaderInt64Field verifies that a numeric header parameter records
+// the strconv import need exactly as a numeric query parameter does, so the
+// generated file compiles.
+func TestParams_HeaderInt64Field(t *testing.T) {
+	t.Parallel()
+	irr := makeIR([]ir.Operation{{
+		GoName:       "GetWidget",
+		Method:       "GET",
+		Path:         "/widgets/{id}",
+		HeaderParams: []ir.Param{makeHeaderParam("X-Limit", "int64")},
+		Responses:    map[int]*ir.TypeRef{},
+	}})
+	out, err := emit.Params(irr, "testpkg")
+	if err != nil {
+		t.Fatalf("Params: %v", err)
+	}
+	src := string(out)
+	containsAll(
+		t, src,
+		`"strconv"`,
+		`header:"X-Limit"`,
+		`h.Set("X-Limit", strconv.FormatInt(p.XLimit, 10))`,
+	)
+}
+
 // TestParams_MultipleOps verifies multiple operations each produce their own struct.
 func TestParams_MultipleOps(t *testing.T) {
 	t.Parallel()

@@ -128,29 +128,35 @@ func buildParamsData(irResult *ir.IR, pkgName string) paramsData {
 // fields of op, recording the strconv/time import needs on data.
 func appendParamFields(data *paramsData, structData *paramsStructData, op ir.Operation) {
 	for _, param := range op.QueryParams {
-		fd := newParamField(param, "form")
-		block := computeEncodeBlock(fd.GoName, fd.GoType, param.Name, fd.IsPointer, fd.IsEnum, false)
-		if block == "" {
-			continue
-		}
-		structData.Fields = append(structData.Fields, fd)
-		structData.QueryEncodeBlocks = append(structData.QueryEncodeBlocks, block)
-		if needsStrconv(fd.GoType) {
-			data.NeedsStrconv = true
-		}
-		if strings.Contains(fd.GoType, "time.Time") {
-			data.NeedsTime = true
-		}
+		addParamField(data, structData, param, "form")
 	}
-
 	for _, param := range op.HeaderParams {
-		fd := newParamField(param, "header")
-		block := computeEncodeBlock(fd.GoName, fd.GoType, param.Name, fd.IsPointer, fd.IsEnum, true)
-		if block == "" {
-			continue
-		}
-		structData.Fields = append(structData.Fields, fd)
+		addParamField(data, structData, param, "header")
+	}
+}
+
+// addParamField appends one parameter field and its encode block to
+// structData, recording the strconv/time import needs on data. The tagKey
+// ("form" for query parameters, "header" for header parameters) selects the
+// struct tag and the encode-block target.
+func addParamField(data *paramsData, structData *paramsStructData, param ir.Param, tagKey string) {
+	isHeader := tagKey == "header"
+	fd := newParamField(param, tagKey)
+	block := computeEncodeBlock(fd.GoName, fd.GoType, param.Name, fd.IsPointer, fd.IsEnum, isHeader)
+	if block == "" {
+		return
+	}
+	structData.Fields = append(structData.Fields, fd)
+	if isHeader {
 		structData.HeaderEncodeBlocks = append(structData.HeaderEncodeBlocks, block)
+	} else {
+		structData.QueryEncodeBlocks = append(structData.QueryEncodeBlocks, block)
+	}
+	if needsStrconv(fd.GoType) {
+		data.NeedsStrconv = true
+	}
+	if strings.Contains(fd.GoType, "time.Time") {
+		data.NeedsTime = true
 	}
 }
 
